@@ -1,0 +1,13 @@
+name = "hash-based-not-an-assumption"
+version = "1.0.0"
+description = "Zero-dependency Lean 4 proofs for the article \"Hash-based is not an assumption\"."
+defaultTargets = ["HashBased", "CheckAxioms", "SanityChecks"]
+
+[[lean_lib]]
+name = "HashBased"
+
+[[lean_lib]]
+name = "CheckAxioms"
+
+[[lean_lib]]
+name = "SanityChecks"

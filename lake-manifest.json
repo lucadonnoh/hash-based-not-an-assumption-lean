@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "«hash-based-not-an-assumption»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}
