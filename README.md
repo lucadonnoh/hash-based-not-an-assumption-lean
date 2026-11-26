@@ -1,8 +1,7 @@
 # Hash-based is not an assumption — Lean 4 proofs
 
 Machine-checked proofs of every theorem and proof in the L2BEAT research article
-**"Hash-based is not an assumption"**
-(`packages/frontend/src/content/other-publications/hash-based-is-not-an-assumption.md`).
+[**"Hash-based is not an assumption"**](https://l2beat.com/publications/hash-based-is-not-an-assumption).
 
 - **Zero dependencies.** Plain Lean 4, no Mathlib. `lake build` takes a few seconds.
 - **No holes.** No `sorry`, no `admit`, no custom axioms, no `native_decide`. The build
