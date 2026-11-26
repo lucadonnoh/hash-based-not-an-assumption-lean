@@ -49,6 +49,26 @@ open HashBased
 #print axioms Padded.padded_not_undetectable
 #print axioms Padded.forgery_inverts_P
 #print axioms Padded.winternitz_over_padded_secure
+-- Tweaks fed in as hash inputs
+#print axioms TweakedWinternitz.tweaked_winternitz_correct
+#print axioms TweakedCounterexample.fTweaked_collision_resistant
+#print axioms TweakedCounterexample.fTweaked_tweaked_second_preimage_resistant
+#print axioms TweakedCounterexample.fTweaked_tweaked_one_way
+#print axioms TweakedCounterexample.tweaked_winternitz_over_fTweaked_forgeable
+-- Random XOR bitmasks
+#print axioms Bitmask.bitmask_scrambles_tag
+#print axioms Bitmask.prob_shortcut_at_step_one
+#print axioms Bitmask.unmasked_hits_shortcut
+-- Target-sum encodings
+#print axioms TargetSum.targetSum_correct
+#print axioms TargetSum.targetSum_lemma
+#print axioms TargetSum.forward_reachable_count
+#print axioms TargetSum.targetSum_forgery_verifies
+#print axioms TargetSum.shortcut_reachable_count
+#print axioms TargetSum.shortcut_reachable_count_three
+#print axioms TargetSum.search_forward_only
+#print axioms TargetSum.search_with_shortcut
+#print axioms TargetSum.search_forgery_probability
 
 /-! ## 2. Enforced: the build fails on `sorryAx` or any non-standard axiom -/
 
@@ -65,6 +85,23 @@ open HashBased
   Padded.padded_not_undetectable
   Padded.forgery_inverts_P
   Padded.winternitz_over_padded_secure
+  TweakedWinternitz.tweaked_winternitz_correct
+  TweakedCounterexample.fTweaked_collision_resistant
+  TweakedCounterexample.fTweaked_tweaked_second_preimage_resistant
+  TweakedCounterexample.fTweaked_tweaked_one_way
+  TweakedCounterexample.tweaked_winternitz_over_fTweaked_forgeable
+  Bitmask.bitmask_scrambles_tag
+  Bitmask.prob_shortcut_at_step_one
+  Bitmask.unmasked_hits_shortcut
+  TargetSum.targetSum_correct
+  TargetSum.targetSum_lemma
+  TargetSum.forward_reachable_count
+  TargetSum.targetSum_forgery_verifies
+  TargetSum.shortcut_reachable_count
+  TargetSum.shortcut_reachable_count_three
+  TargetSum.search_forward_only
+  TargetSum.search_with_shortcut
+  TargetSum.search_forgery_probability
   -- supporting theorems that are quoted in the README
   Lamport.lamport_reduction_count
   Lamport.lamportInverter_wins
@@ -85,3 +122,49 @@ open HashBased
   Counterexample.forger_wins
   Counterexample.forgery_count
   Padded.padded_reduction_count
+  -- tweaks, bitmasks and target sums: supporting theorems
+  count_fiber
+  count_subtype
+  card_subtype
+  count_tuple_all
+  finSum_image_indicator
+  tweakedIter_add
+  tweakedIter_sub_iter
+  tweakedIter_const
+  tweakedOwfWin_iff
+  tweakedSprWin_iff
+  TweakedWinternitz.keyGen_const
+  TweakedWinternitz.sign_const
+  TweakedWinternitz.verify_const
+  TweakedCounterexample.fTweaked_eq_f
+  TweakedCounterexample.tweaked_chain_first_two_steps
+  TweakedCounterexample.fTweaked_cross_tweak_collision
+  TweakedCounterexample.fTweaked_second_preimage_resistant
+  TweakedCounterexample.fTweaked_one_way
+  TweakedCounterexample.fTweaked_tweaked_one_way_count
+  TweakedCounterexample.tweakedForgeSig_sign
+  TweakedCounterexample.tweaked_forgery_verifies
+  TweakedCounterexample.tweakedForger_wins
+  TweakedCounterexample.tweaked_forgery_count
+  Bitmask.xor_val
+  Bitmask.xor_eq_bitVec_xor
+  Bitmask.xor_eq_iff
+  Bitmask.mask_tag_eq_iff
+  Bitmask.mask_hits_shortcut_iff
+  Bitmask.masked_step_normal
+  Bitmask.masked_step_shortcut
+  Bitmask.masked_chain_first_two_steps
+  Bitmask.count_mask_tag
+  Bitmask.prob_mask_tag
+  TargetSum.forward_only_no_new_codeword
+  TargetSum.keyGen_const
+  TargetSum.sign_const
+  TargetSum.verify_const
+  TargetSum.verify_const_eq_winternitz_verify
+  TargetSum.forgery_goes_backwards
+  TargetSum.forgeTargetSumSig_sign
+  TargetSum.targetSum_forgery_verifies_plain
+  TargetSum.count_all_good_keys
+  TargetSum.digitSum_pairMove
+  TargetSum.shortcutReachable_pairMove
+  TargetSum.shortcut_forgeries_count

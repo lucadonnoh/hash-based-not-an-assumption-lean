@@ -201,9 +201,116 @@ theorem winternitz_over_padded_secure (P : Equiv.Perm (Fin M)) (hw : 2 ≤ w)
 
 end Padded
 
+/-! ## 4. Tweaks, bitmasks and target sums in Mathlib's vocabulary -/
+
+section Tweaks
+open HashBased.TweakedCounterexample
+variable {R τ : Type} [Fintype R] [Fintype τ] {T M : ℕ} {STEP1 STEP2 : Fin T}
+
+/-- A tweaked chain over a hash that ignores its tweak is Mathlib's `f^[n]`. -/
+theorem tweakedIter_const_eq_iterate {τ X : Type} (f : X → X) (t : ℕ → τ) (s n : ℕ) (x : X) :
+    tweakedIter (fun _ : τ => f) t s n x = f^[n] x := by
+  rw [tweakedIter_const, iter_eq_iterate]
+
+/-- **Tweaked second-preimage resistance** of `fTweaked`, for a uniformly random tweak. -/
+theorem fTweaked_tweaked_second_preimage_resistant (hne : STEP1 ≠ STEP2)
+    (H : τ × (Fin T × Fin M) → Fin M) (A : R → τ → Fin T × Fin M → Fin T × Fin M) :
+    uniformProb (tweakedSprWin (fTweaked STEP1 STEP2 H) A) ≤
+      uniformProb (tweakedSprWin (fun tw v => H (tw, v)) A) := by
+  have : FinEnum R := ofFintype R
+  have : FinEnum τ := ofFintype τ
+  have h := TweakedCounterexample.fTweaked_tweaked_second_preimage_resistant hne H A
+  rwa [advTweakedSPR, advTweakedSPR, prob_eq, prob_eq] at h
+
+/-- **Tweaked one-wayness** of `fTweaked`, for a uniformly random tweak:
+`Pr[A inverts fTweaked] ≤ Pr[reduceToHTweaked A inverts H] + 1 / T`. -/
+theorem fTweaked_tweaked_one_way (hne : STEP1 ≠ STEP2) (H : τ × (Fin T × Fin M) → Fin M)
+    (A : R → τ → Fin T × Fin M → Fin T × Fin M) :
+    uniformProb (tweakedOwfWin (fTweaked STEP1 STEP2 H) A) ≤
+      uniformProb (tweakedOwfWin (fun tw v => H (tw, v)) (reduceToHTweaked STEP1 A)) +
+        1 / (T : ℚ) := by
+  have : FinEnum R := ofFintype R
+  have : FinEnum τ := ofFintype τ
+  have h := TweakedCounterexample.fTweaked_tweaked_one_way hne H A
+  rwa [advTweakedOWF, advTweakedOWF, prob_eq, prob_eq] at h
+
+/-- **Tweaks fed in as hash inputs still fall to the 2-tag shortcut**: for every tweak
+schedule `t` the explicit forger breaks tweaked Winternitz over `fTweaked` with probability
+at least `1 - 1 / T`, for every `w ≥ 3`. -/
+theorem tweaked_winternitz_over_fTweaked_forgeable {τ : Type} {w k c : ℕ} (STEP1 STEP2 : Fin T)
+    (H : τ × (Fin T × Fin M) → Fin M) (t : Winternitz.ChainIx k c → ℕ → τ) (hw : 3 ≤ w)
+    (hk : 0 < k) (hM : 0 < M) :
+    1 - 1 / (T : ℚ) ≤
+      uniformProb (fun s : Unit × Winternitz.Chains (Fin T × Fin M) k c =>
+        TweakedWinternitz.forgerWins (fTweaked STEP1 STEP2 H) t
+          (tweakedForger STEP1 STEP2 H t hw) s.1 s.2) := by
+  have h := (TweakedCounterexample.tweaked_winternitz_over_fTweaked_forgeable
+    (c := c) STEP1 STEP2 H t hw hk hM).2.2
+  rwa [TweakedWinternitz.advTweakedWinternitz, prob_eq] at h
+
+end Tweaks
+
+section Bitmask
+open HashBased.Bitmask
+variable {n m : ℕ}
+
+/-- **Random XOR bitmasks scramble the tag**: over a uniformly random bitmask, the value
+`(STEP1, z)` entering step 1 lands in the shortcut lane with probability exactly
+`1 / 2 ^ n`. -/
+theorem bitmask_scrambles_tag (STEP1 : Fin (2 ^ n)) (z : Fin (2 ^ m)) :
+    uniformProb (fun bm₁ : Val n m => (mask bm₁ (STEP1, z)).1 = STEP1) = 1 / (2 : ℚ) ^ n := by
+  have h := Bitmask.prob_mask_tag (m := m) (STEP1, z) STEP1
+  rw [prob_eq] at h
+  rw [h]
+  push_cast
+  rfl
+
+end Bitmask
+
+section TargetSum
+open HashBased.TargetSum
+variable {w k : ℕ}
+
+/-- The digit sum is `∑ i, d i`. -/
+theorem digitSum_eq_sum (d : Winternitz.Msg w k) : digitSum d = ∑ i, (d i : ℕ) :=
+  finSum_eq_sum _ _
+
+/-- The number `N` of codewords is the Mathlib cardinality of
+`{d // ∑ i, d i = S}`. -/
+theorem card_codeword (S : ℕ) :
+    HashBased.card (Codeword w k S) =
+      Fintype.card {d : Fin k → Fin w // ∑ i, (d i : ℕ) = S} := by
+  rw [card_eq]
+  exact Fintype.card_congr (Equiv.subtypeEquivRight (fun d => by rw [digitSum_eq_sum]))
+
+/-- **The search without the shortcut**: a uniformly random codeword is a *new* codeword
+that hashing forward can sign with probability `0`. -/
+theorem search_forward_only (d : Winternitz.Msg w k) (S : ℕ) (hd : digitSum d = S) :
+    uniformProb (fun d' : Codeword w k S => d'.1 ≠ d ∧ forwardReachable d d'.1) = 0 := by
+  have h := (TargetSum.search_forward_only d S hd).2
+  rwa [prob_eq] at h
+
+/-- **The search with the shortcut**: a uniformly random codeword is a new codeword on
+which the explicit signature transformer produces a signature that `Verify` accepts, with
+probability at least `(2 ^ p - 1) / N`. -/
+theorem search_forgery_probability {τ : Type} {T M p : ℕ} {STEP1 STEP2 : Fin T}
+    (H : τ × (Fin T × Fin M) → Fin M) (t : Fin k → ℕ → τ) (sk : Fin k → Fin T × Fin M)
+    (d : Winternitz.Msg w k) (S : ℕ) (hd : digitSum d = S) (P : SwapPairs d p)
+    (hgood : ∀ i, (d i).val = 2 → (sk i).1 ≠ STEP1) :
+    ((2 ^ p - 1 : ℕ) : ℚ) / (Fintype.card (Codeword w k S) : ℚ) ≤
+      uniformProb (fun d' : Codeword w k S => d'.1 ≠ d ∧
+        TargetSum.verify (TweakedCounterexample.fTweaked STEP1 STEP2 H) t S
+          (TargetSum.keyGen (TweakedCounterexample.fTweaked STEP1 STEP2 H) t w sk) d'.1
+          (forgeTargetSumSig STEP1 (TweakedCounterexample.fTweaked STEP1 STEP2 H) t d d'.1
+            (TargetSum.sign (TweakedCounterexample.fTweaked STEP1 STEP2 H) t sk d)) = true) := by
+  have h := TargetSum.search_forgery_probability (STEP2 := STEP2) H t sk d S hd P hgood
+  rwa [prob_eq, card_eq] at h
+
+end TargetSum
+
 end HashBased.Bridge
 
-/-! ## 4. Axiom audit of the bridge -/
+/-! ## 5. Axiom audit of the bridge -/
 
 #print axioms HashBased.Bridge.card_eq
 #print axioms HashBased.Bridge.count_eq
@@ -218,3 +325,11 @@ end HashBased.Bridge
 #print axioms HashBased.Bridge.lamport_over_f_secure
 #print axioms HashBased.Bridge.winternitz_over_f_forgeable
 #print axioms HashBased.Bridge.winternitz_over_padded_secure
+#print axioms HashBased.Bridge.fTweaked_tweaked_second_preimage_resistant
+#print axioms HashBased.Bridge.fTweaked_tweaked_one_way
+#print axioms HashBased.Bridge.tweaked_winternitz_over_fTweaked_forgeable
+#print axioms HashBased.Bridge.bitmask_scrambles_tag
+#print axioms HashBased.Bridge.digitSum_eq_sum
+#print axioms HashBased.Bridge.card_codeword
+#print axioms HashBased.Bridge.search_forward_only
+#print axioms HashBased.Bridge.search_forgery_probability
